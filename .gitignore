@@ -1,0 +1,10 @@
+# Release archives (distributed via GitHub Releases)
+*.zip
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+node_modules/

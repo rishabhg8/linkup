@@ -1,0 +1,59 @@
+{
+  "manifest_version": 3,
+  "name": "linkup",
+  "version": "1.0.0",
+  "description": "Privacy-first link checker for YouTube creators. Verify video description links and swap broken URLs directly inside YouTube Studio.",
+  "permissions": [
+    "storage",
+    "sidePanel"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Open linkup",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://studio.youtube.com/*"
+      ],
+      "js": [
+        "content/studio-bridge.js"
+      ],
+      "css": [
+        "content/studio-widget.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "content/watch-bridge.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

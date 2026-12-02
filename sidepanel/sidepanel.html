@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>linkup</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Minimal Single-Row Header -->
+    <header class="header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">linkup</span>
+        <span id="current-mode-pill" class="mode-tag">…</span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-refresh-page" class="icon-btn" title="Refresh active page" aria-label="Refresh active page">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/>
+            <path d="M21 3v5h-5"/>
+          </svg>
+        </button>
+        <button id="btn-toggle-paste" class="icon-btn" title="Paste description text" aria-label="Paste description text">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="2" width="8" height="4" rx="1"/>
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+          </svg>
+        </button>
+        <button id="btn-toggle-settings" class="icon-btn" title="Settings" aria-label="Settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/>
+          </svg>
+        </button>
+        <button id="btn-open-tab" class="icon-btn" title="Open in full tab" aria-label="Open in full tab">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== VIEW 1: MAIN SCANNER ==================== -->
+    <main id="view-main" class="view active">
+      <!-- Video Context Strip -->
+      <section class="context-strip">
+        <div class="context-info">
+          <h1 id="current-video-title" class="video-title">No video detected</h1>
+          <p id="current-video-sub" class="meta-line"></p>
+        </div>
+        <button id="btn-scan-current" class="btn btn-primary" disabled>Scan</button>
+      </section>
+
+      <!-- Watch-mode quiet notice -->
+      <div id="current-watch-banner" class="quiet-banner hidden">
+        <span>Read-only on Watch page</span>
+        <a id="link-open-studio" href="#" target="_blank" rel="noopener">Edit in Studio ↗</a>
+      </div>
+
+      <!-- Optional Manual Paste Drawer (toggled from header icon or empty state) -->
+      <section id="paste-drawer" class="paste-drawer hidden">
+        <textarea
+          id="manual-description-input"
+          class="textarea"
+          rows="4"
+          placeholder="Paste any YouTube description here…"
+        ></textarea>
+        <div class="paste-actions">
+          <button id="btn-close-paste" type="button" class="text-btn">Cancel</button>
+          <button id="btn-scan-manual" type="button" class="btn btn-primary btn-sm">Scan text</button>
+        </div>
+      </section>
+
+      <!-- Razor-thin Progress Strip -->
+      <div id="current-progress" class="progress-strip hidden">
+        <div class="progress-track">
+          <div id="current-progress-bar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="current-progress-url" class="truncate">Checking links…</span>
+          <span id="current-progress-count" class="mono">0/0</span>
+        </div>
+      </div>
+
+      <!-- Minimal Filter & Stepper Bar -->
+      <section id="current-summary-bar" class="toolbar hidden">
+        <div class="filters" id="current-filters">
+          <button class="filter active" data-filter="all">All <span class="num" data-stat="all">0</span></button>
+          <button class="filter" data-filter="broken"><span class="dot dot-broken"></span>Broken <span class="num" data-stat="broken">0</span></button>
+          <button class="filter" data-filter="redirect"><span class="dot dot-redirect"></span>Redirects <span class="num" data-stat="redirect">0</span></button>
+          <button class="filter" data-filter="warning"><span class="dot dot-warning"></span>Warnings <span class="num" data-stat="warning">0</span></button>
+          <button class="filter" data-filter="ok"><span class="dot dot-ok"></span>OK <span class="num" data-stat="ok">0</span></button>
+        </div>
+
+        <div class="toolbar-sub">
+          <div class="find-stepper">
+            <button id="btn-find-prev" class="step-btn" title="Previous instance" aria-label="Previous instance">↑</button>
+            <button id="btn-find-next" class="step-btn step-btn-main" title="Jump to next link instance in description">Find next</button>
+          </div>
+          <button id="btn-auto-fill-current" class="text-btn" title="Fill smart suggestions automatically">Auto-fill</button>
+        </div>
+      </section>
+
+      <!-- Minimal Hairline Link List -->
+      <section id="current-links-list" class="link-list">
+        <div class="empty">
+          <p class="empty-title">No links scanned yet</p>
+          <p class="empty-sub">Open a video in YouTube Studio and hit <strong>Scan</strong>, or <button type="button" id="btn-empty-paste" class="inline-link">paste a description</button>.</p>
+        </div>
+      </section>
+
+      <!-- Minimal Sticky Apply Footer -->
+      <footer id="current-apply-bar" class="apply-bar hidden">
+        <span id="current-staged-count" class="apply-count">0 staged</span>
+        <div class="apply-actions">
+          <button id="btn-clear-current-staged" class="text-btn">Clear</button>
+          <button id="btn-preview-current" class="btn btn-primary btn-sm">Preview &amp; Apply</button>
+        </div>
+      </footer>
+    </main>
+
+    <!-- ==================== VIEW 2: SETTINGS ==================== -->
+    <main id="view-settings" class="view">
+      <div class="settings-header">
+        <button id="btn-back-main" class="text-btn">← Back</button>
+        <span class="settings-title">Settings</span>
+      </div>
+
+      <div class="settings-body">
+        <div class="setting-grid">
+          <label class="field">
+            <span class="field-label">Concurrency</span>
+            <input id="setting-concurrency" type="number" min="1" max="12" class="input" />
+          </label>
+          <label class="field">
+            <span class="field-label">Timeout (sec)</span>
+            <input id="setting-timeout" type="number" min="3" max="30" class="input" />
+          </label>
+        </div>
+
+        <div class="toggle-group">
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Auto-revoke site access</div>
+              <div class="toggle-sub">Immediately drop temporary domain permissions after each scan</div>
+            </div>
+            <input id="setting-auto-revoke" type="checkbox" class="switch" />
+          </label>
+
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Detect deleted YouTube videos</div>
+              <div class="toggle-sub">Verify YouTube video links via YouTube oEmbed</div>
+            </div>
+            <input id="setting-yt-dead" type="checkbox" class="switch" />
+          </label>
+
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Flag plain HTTP links</div>
+              <div class="toggle-sub">Warn on http:// and suggest https://</div>
+            </div>
+            <input id="setting-http-warn" type="checkbox" class="switch" />
+          </label>
+
+          <label class="toggle-row">
+            <div>
+              <div class="toggle-title">Wayback suggestions (opt-in)</div>
+              <div class="toggle-sub">Queries third-party archive.org for dead 404 links</div>
+            </div>
+            <input id="setting-wayback" type="checkbox" class="switch" />
+          </label>
+        </div>
+
+        <div class="settings-footer">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button id="btn-revoke-all-perms" type="button" class="text-btn">Revoke site access</button>
+            <span id="settings-saved-msg" class="saved-msg"></span>
+          </div>
+          <button id="btn-save-settings" class="btn btn-primary btn-sm">Save</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Minimal Diff Preview Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title" class="modal-title">Preview changes</h2>
+        <button id="modal-close" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Minimal Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
